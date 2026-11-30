@@ -3442,6 +3442,28 @@ pub fn list_dogemaps_for_address(config: &Config, address: &str) -> Result<Vec<D
   Ok(out)
 }
 
+/// A page of claimed dogemaps in block order, starting at `from` (inclusive): downwards when `desc`.
+/// Streams the by_number tree and stops after `limit` rows, so a page costs `limit` reads.
+pub fn list_dogemaps(config: &Config, from: u64, limit: usize, desc: bool) -> Result<Vec<DogemapEntry>> {
+  let db_path = config.db_path();
+  let db = open_db(&db_path)?;
+  let tree = db.open_tree("dogemap_by_number")?;
+  let mut out: Vec<DogemapEntry> = Vec::new();
+  let mut visit = |_k: &[u8], v: &[u8]| -> Result<bool> {
+    out.push(bincode::deserialize(v).context("decode dogemap entry")?);
+    Ok(out.len() < limit)
+  };
+  if limit == 0 {
+    return Ok(out);
+  }
+  if desc {
+    tree.for_each_rev_from(encode_u64(from), &mut visit)?;
+  } else {
+    tree.for_each_from(encode_u64(from), &mut visit)?;
+  }
+  Ok(out)
+}
+
 /// Approximate number of dogemaps claimed.
 ///
 /// Estimated rather than counted: an exact count walks all ~5.6M keys, which
@@ -3465,6 +3487,35 @@ pub fn dogemap_count_exact(config: &Config) -> Result<u64> {
     Ok(true)
   })?;
   Ok(n)
+}
+
+/// Claimed count and the unclaimed blocks up to `upto`, in one pass over the claims (keys are the
+/// block numbers, big-endian, so they stream in order and every gap is an unclaimed block). At most
+/// `max_gaps` unclaimed numbers are kept; the count is always exact.
+pub fn dogemap_census(config: &Config, upto: u64, max_gaps: usize) -> Result<(u64, Vec<u64>)> {
+  let db_path = config.db_path();
+  let db = open_db(&db_path)?;
+  let mut claimed = 0u64;
+  let mut gaps: Vec<u64> = Vec::new();
+  let mut expect = 0u64;
+  db.open_tree("dogemap_by_number")?.for_each_prefix(b"", |k, _| {
+    claimed += 1;
+    if k.len() == 8 {
+      let n = u64::from_be_bytes(k.try_into().expect("8 bytes"));
+      let stop = n.min(upto.saturating_add(1));
+      while expect < stop && gaps.len() < max_gaps {
+        gaps.push(expect);
+        expect += 1;
+      }
+      expect = expect.max(n.saturating_add(1));
+    }
+    Ok(true)
+  })?;
+  while expect <= upto && gaps.len() < max_gaps {
+    gaps.push(expect);
+    expect += 1;
+  }
+  Ok((claimed, gaps))
 }
 
 pub fn list_dune_holdings(config: &Config, address: &str) -> Result<Vec<DuneHolding>> {
