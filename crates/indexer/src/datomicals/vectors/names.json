@@ -169,6 +169,21 @@
       "matches": null
     },
     {
+      "pattern": "[a--z]",
+      "valid": false,
+      "matches": null
+    },
+    {
+      "pattern": "[---a]",
+      "valid": true,
+      "matches": {
+        "-": true,
+        "a": true,
+        "0": false,
+        "5": false
+      }
+    },
+    {
       "pattern": ".*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*x",
       "valid": true,
       "matches": {
