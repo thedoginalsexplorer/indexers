@@ -1,0 +1,79 @@
+{
+  "spec": "datomicals regtest",
+  "node": "/Shibetoshi:1.14.9/",
+  "flags": "-regtest -acceptnonstdtxn=0",
+  "cases": [
+    {
+      "name": "nft mint, bitworkc ab, bitworkr cd",
+      "commit_txid": "ab0d55274939ec842e6dc7fdb228e45cad6abe4b72eeba4f2db5ea2dc0d8e84e",
+      "commit_tries": 556,
+      "reveal_txid": "cd4659322a3643890579ec63123ab53bee880bcd79acde0e14f57e789c2c0cd0",
+      "reveal_tries": 100,
+      "accepted": true,
+      "confirmations": 1,
+      "reveal_hex": "01000000014ee8d8c02deab52d4fbaee724bbe6aad5ce428b2fdc76d2e84ec394927550dab00000000d70461746f6d036e66743ea26461726773a46474696d651a692c2220656e6f6e63650168626974776f726b6362616268626974776f726b726263646474657874686d75636820776f7747304402203cf9fc9d42c0655487622393aabbb041b30829ded394bf34d9fbbee5691f264d02205989ba354d7a41acf1c8259834ef02932168fe636abf46d9924492318d6c693b01462103f833f9333ab18e36f9e6ac42050c8a0b151f0594e10d7e46c28eb40ba2c55af9ada91437dc178b5c30099e1e7da4be654c9e2686718c6788036e6674880461746f6d88519cffffff01805cd705000000001976a914265a8d6a7a1774d8f5bcd5929365b6902ab2af3688ac00000000",
+      "reveal_size": 300,
+      "script_sig_len": 215,
+      "parsed": [
+        {
+          "input": 0,
+          "op": "nft",
+          "chunks": 1
+        }
+      ],
+      "atomical_id": "ab0d55274939ec842e6dc7fdb228e45cad6abe4b72eeba4f2db5ea2dc0d8e84ei0",
+      "bitworkc_ok": true,
+      "bitworkr_ok": true
+    },
+    {
+      "name": "nft mint split over 4 inputs (op + continuations)",
+      "commit_txid": "5f621b287480ef964ea5f836d36b8fa12bfc8d65e8631f10334d0afd86989f22",
+      "reveal_txid": "a2a40c7b3262cb2be1c86506566bc7f0da1ac1b19a2fae76aa9d0665d58fa67c",
+      "accepted": true,
+      "confirmations": 1,
+      "payload_len": 3631,
+      "payload_reassembled": true,
+      "reveal_size": 4538,
+      "script_sig_lens": [
+        1223,
+        1218,
+        1218,
+        663
+      ],
+      "parsed": [
+        {
+          "input": 0,
+          "op": "nft",
+          "chunks": 2
+        },
+        {
+          "input": 1,
+          "op": "+",
+          "chunks": 2
+        },
+        {
+          "input": 2,
+          "op": "+",
+          "chunks": 2
+        },
+        {
+          "input": 3,
+          "op": "+",
+          "chunks": 1
+        }
+      ],
+      "atomical_id": "5f621b287480ef964ea5f836d36b8fa12bfc8d65e8631f10334d0afd86989f22i0"
+    },
+    {
+      "name": "single input with a 1.6 KB payload is rejected as non-standard",
+      "script_sig_len": 1842,
+      "rejected": true,
+      "error": "64: scriptsig-size"
+    },
+    {
+      "name": "reveal output of 99,999 koinu (below hard dust) is rejected",
+      "rejected": true,
+      "error": "64: dust"
+    }
+  ]
+}

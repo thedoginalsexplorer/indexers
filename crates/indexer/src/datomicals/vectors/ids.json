@@ -1,0 +1,53 @@
+{
+  "spec": "datomicals ids",
+  "ids": [
+    {
+      "commit_txid": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322",
+      "vout": 0,
+      "id36": "223344556677889900aabbccddeeff11223344556677889a2b0c1f6e3d7d4a4b00000000",
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i0"
+    },
+    {
+      "commit_txid": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322",
+      "vout": 1,
+      "id36": "223344556677889900aabbccddeeff11223344556677889a2b0c1f6e3d7d4a4b01000000",
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i1"
+    },
+    {
+      "commit_txid": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322",
+      "vout": 100000,
+      "id36": "223344556677889900aabbccddeeff11223344556677889a2b0c1f6e3d7d4a4ba0860100",
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i100000"
+    }
+  ],
+  "invalid_compact": [
+    {
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i100001",
+      "valid": false
+    },
+    {
+      "compact": "4B4A7D3D6E1F0C2B9A8877665544332211FFEEDDCCBBAA009988776655443322i0",
+      "valid": false
+    },
+    {
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i01",
+      "valid": false
+    },
+    {
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i-1",
+      "valid": false
+    },
+    {
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa0099887766554433i0",
+      "valid": false
+    },
+    {
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i",
+      "valid": false
+    },
+    {
+      "compact": "4b4a7d3d6e1f0c2b9a8877665544332211ffeeddccbbaa009988776655443322i0\n",
+      "valid": false
+    }
+  ]
+}

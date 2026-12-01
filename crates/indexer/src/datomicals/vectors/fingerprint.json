@@ -1,0 +1,29 @@
+{
+  "spec": "datomicals block fingerprint",
+  "note": "hashes are internal byte order inside the hash. block_hash and op_txids are shown in display order; prev_fingerprint and fingerprint are the hash bytes as computed (internal order), as ledger.json and the /block API show them",
+  "blocks": [
+    {
+      "block_hash": "e24db4d0d8ba9f52e1f444d3a52c4114e16c1b9fdb1610078a12eb7139c08eab",
+      "prev_fingerprint": null,
+      "op_txids": [],
+      "fingerprint": "f775f8c227b201733af5b36ec3a84bb9df0786f010021b58cfd71bbeaefdaac1"
+    },
+    {
+      "block_hash": "0ee4efa0d25f67fe5273f07501a662f1fc7b32c98cdf0be9bf6c12cb951989e1",
+      "prev_fingerprint": "f775f8c227b201733af5b36ec3a84bb9df0786f010021b58cfd71bbeaefdaac1",
+      "op_txids": [
+        "7c6cece369b0833310eb8a1a58dbb5a301f796396114680da66408896e07eee4"
+      ],
+      "fingerprint": "b608c6c93a9de01eb1c6b9c611b90fc79d2dc5a151e9900730a65e0d35180ce2"
+    },
+    {
+      "block_hash": "b0911f5a71b8b629bdb811732ee339e88ebdd20437e8545c60eae2d84b4b3393",
+      "prev_fingerprint": "b608c6c93a9de01eb1c6b9c611b90fc79d2dc5a151e9900730a65e0d35180ce2",
+      "op_txids": [
+        "2c7fda05d9d921a5889eab28854f41a1815a16080e880c7e85ad43d82ffcf213",
+        "dabf2a0c20a956d3de3e100b20f4c0a0c0df5d016c5eefb5f07d5ef906f0f5a5"
+      ],
+      "fingerprint": "7e47a804f8346863e71cd59a87ff744cd080bf00bf0807fb4b4cab82c68f3aa0"
+    }
+  ]
+}

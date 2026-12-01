@@ -167,6 +167,15 @@ const KNOWN_TREES: &[&str] = &[
   "dalk_tx",
   "dalk_idx",
   "dalk_undo",
+  // Datomicals (datomicals/mod.rs)
+  "datom_atom",
+  "datom_data",
+  "datom_utxo",
+  "datom_tx",
+  "datom_idx",
+  "datom_undo",
+  "datom_commit",
+  "datom_commit_h",
 ];
 
 fn cf_options(write_buffer_mb: usize, cache: &Cache) -> Options {

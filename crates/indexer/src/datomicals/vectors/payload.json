@@ -1,0 +1,61 @@
+{
+  "spec": "datomicals payload",
+  "cases": [
+    {
+      "name": "empty payload",
+      "cbor": "",
+      "valid": true,
+      "decoded": {}
+    },
+    {
+      "name": "map with args",
+      "cbor": "a26461726773a26b6d696e745f616d6f756e741a000186a06e726571756573745f7469636b657263776f77646d657461a1646e616d6563576f77",
+      "valid": true,
+      "decoded": {
+        "args": {
+          "mint_amount": 100000,
+          "request_ticker": "wow"
+        },
+        "meta": {
+          "name": "Wow"
+        }
+      }
+    },
+    {
+      "name": "not a map",
+      "cbor": "83010203",
+      "valid": false,
+      "error": "payload is not a map"
+    },
+    {
+      "name": "trailing byte",
+      "cbor": "a0ff",
+      "valid": false,
+      "error": "trailing bytes after CBOR item"
+    },
+    {
+      "name": "bytes in meta",
+      "cbor": "a1646d657461a1616b4101",
+      "valid": false,
+      "error": "meta contains a byte string"
+    },
+    {
+      "name": "meta not a map",
+      "cbor": "a1646d65746101",
+      "valid": false,
+      "error": "meta is not a map"
+    },
+    {
+      "name": "duplicate key",
+      "cbor": "a2617801617802",
+      "valid": false,
+      "error": "duplicate map key"
+    },
+    {
+      "name": "malformed",
+      "cbor": "a1",
+      "valid": false,
+      "error": "malformed CBOR"
+    }
+  ]
+}

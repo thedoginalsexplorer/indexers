@@ -1,0 +1,883 @@
+{
+  "spec": "datomicals transfers",
+  "ids": {
+    "A": "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+    "B": "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0",
+    "N1": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+    "N2": "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0"
+  },
+  "cases": [
+    {
+      "name": "ft exact split over two outputs",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "ft partial colouring of a larger output",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1500000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "ft skips an OP_RETURN output",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 0,
+          "script": "6a04deadbeef"
+        },
+        {
+          "value": 700000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          },
+          "2": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "two fts in input order (fifo)",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            500000
+          ]
+        ],
+        "1": [
+          [
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0",
+            "FT",
+            500000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 500000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 500000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 500000
+          },
+          "1": {
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0": 500000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "fifo follows input index, not id",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0",
+            "FT",
+            500000
+          ]
+        ],
+        "1": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            500000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 500000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 500000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0": 500000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 500000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "ft burned when outputs are too small",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            2000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "fallback when the second ft finds no output",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ],
+        "1": [
+          [
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 2000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000,
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0": 1000000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "ft from two inputs merges",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            300000
+          ]
+        ],
+        "1": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            700000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "nfts go to output n for the n-th nft input",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ],
+        "2": [
+          [
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          },
+          "1": {
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "nft and ft from different inputs both land on output 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ],
+        "1": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000,
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "nft whose output is OP_RETURN falls back to output 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ],
+        "1": [
+          [
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 0,
+          "script": "6a04deadbeef"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0": 1,
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "splat x separates nfts on one input",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ],
+          [
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "x",
+      "payload": null,
+      "result": {
+        "outputs": {
+          "0": {
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0": 1
+          },
+          "1": {
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "split y moves nfts to output 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ],
+        "1": [
+          [
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {},
+      "result": {
+        "outputs": {
+          "0": {
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0": 1,
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "split y separates two fts that share a utxo",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ],
+          [
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 0,
+        "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0": 1000000
+      },
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+          },
+          "1": {
+            "d16f0d862f9d315e6b51aae8eb74345f40668e1825ea5d6875ddffb2ffa55cb5i0": 1000000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "split y skip larger than the units burns the rest",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 300000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 700000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 300000
+      },
+      "result": {
+        "outputs": {
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 700000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 300000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "custom colour z splits an ft by amount",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "0": 250000,
+          "1": 750000
+        }
+      },
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 250000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 750000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "custom colour z is capped by output value and units",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1500000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "0": 2000000
+        }
+      },
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "custom colour z ft missing from the payload is burned",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {},
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "custom colour z moves an nft to a chosen output",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": {
+          "2": 1
+        }
+      },
+      "result": {
+        "outputs": {
+          "2": {
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "custom colour z nft missing from the payload is burned",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {},
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "seal sl freezes the nft",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "sl",
+      "payload": {},
+      "result": {
+        "outputs": {},
+        "burned": {},
+        "sealed": [
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+        ]
+      }
+    },
+    {
+      "name": "deviation: split y never colours an OP_RETURN output",
+      "upstream_equal": false,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 0,
+          "script": "6a04deadbeef"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 0
+      },
+      "result": {
+        "outputs": {
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "deviation: an nft sent to an OP_RETURN output 0 is burned",
+      "upstream_equal": false,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 0,
+          "script": "6a04deadbeef"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": null,
+      "payload": null,
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+        },
+        "sealed": []
+      }
+    }
+  ]
+}

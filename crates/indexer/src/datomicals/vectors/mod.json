@@ -1,0 +1,135 @@
+{
+  "spec": "datomicals mod state",
+  "cases": [
+    {
+      "name": "set then nested set",
+      "updates": [
+        {
+          "name": "dog",
+          "links": {
+            "x": "a"
+          }
+        },
+        {
+          "links": {
+            "web": "b"
+          }
+        }
+      ],
+      "state": {
+        "name": "dog",
+        "links": {
+          "x": "a",
+          "web": "b"
+        }
+      }
+    },
+    {
+      "name": "delete a nested key",
+      "updates": [
+        {
+          "a": 1,
+          "b": {
+            "c": 2,
+            "d": 3
+          }
+        },
+        {
+          "$a": 1,
+          "b": {
+            "c": true
+          }
+        }
+      ],
+      "state": {
+        "a": 1,
+        "b": {
+          "d": 3
+        }
+      }
+    },
+    {
+      "name": "args at the top level is ignored",
+      "updates": [
+        {
+          "args": {
+            "i": true
+          },
+          "x": 1
+        }
+      ],
+      "state": {
+        "x": 1
+      }
+    },
+    {
+      "name": "scalar does not replace a map (delete first)",
+      "updates": [
+        {
+          "k": {
+            "v": 1
+          }
+        },
+        {
+          "k": 5
+        }
+      ],
+      "state": {
+        "k": {
+          "v": 1
+        }
+      }
+    },
+    {
+      "name": "falsy value is replaced by a map",
+      "updates": [
+        {
+          "k": 0
+        },
+        {
+          "k": {
+            "v": 1
+          }
+        }
+      ],
+      "state": {
+        "k": {
+          "v": 1
+        }
+      }
+    },
+    {
+      "name": "subrealm rules",
+      "updates": [
+        {
+          "subrealms": {
+            "rules": [
+              {
+                "p": "[a-z]{3,}",
+                "o": {
+                  "76a914000000000000000000000000000000000000000088ac": {
+                    "v": 10000000
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "state": {
+        "subrealms": {
+          "rules": [
+            {
+              "p": "[a-z]{3,}",
+              "o": {
+                "76a914000000000000000000000000000000000000000088ac": {
+                  "v": 10000000
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

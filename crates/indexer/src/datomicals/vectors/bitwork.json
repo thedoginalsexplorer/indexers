@@ -1,0 +1,180 @@
+{
+  "spec": "datomicals bitwork",
+  "txid": "0000a7f3c1e5d2b4a69788716253443526170899aabbccddeeff001122334455",
+  "rules": [
+    {
+      "rule": "0000",
+      "valid": true,
+      "matches": true,
+      "expected_tries": 65536.0
+    },
+    {
+      "rule": "0000.10",
+      "valid": true,
+      "matches": true,
+      "expected_tries": 174762.66666666666
+    },
+    {
+      "rule": "0000.11",
+      "valid": true,
+      "matches": false,
+      "expected_tries": 209715.2
+    },
+    {
+      "rule": "0000a7",
+      "valid": true,
+      "matches": true,
+      "expected_tries": 16777216.0
+    },
+    {
+      "rule": "00000",
+      "valid": true,
+      "matches": false,
+      "expected_tries": 1048576.0
+    },
+    {
+      "rule": "0000.0",
+      "valid": true,
+      "matches": true,
+      "expected_tries": 65536.0
+    },
+    {
+      "rule": "0000.8",
+      "valid": true,
+      "matches": true,
+      "expected_tries": 131072.0
+    },
+    {
+      "rule": "0000.15",
+      "valid": true,
+      "matches": false,
+      "expected_tries": 1048576.0
+    },
+    {
+      "rule": "0000.16",
+      "valid": false
+    },
+    {
+      "rule": "ABCD",
+      "valid": false
+    },
+    {
+      "rule": "00g0",
+      "valid": false
+    },
+    {
+      "rule": "00.1.2",
+      "valid": false
+    },
+    {
+      "rule": "",
+      "valid": false
+    },
+    {
+      "rule": "0000.",
+      "valid": false
+    },
+    {
+      "rule": ".5",
+      "valid": false
+    },
+    {
+      "rule": "0000\n",
+      "valid": false
+    },
+    {
+      "rule": "0000.01",
+      "valid": true,
+      "matches": true,
+      "expected_tries": 69905.06666666667
+    },
+    {
+      "rule": "0000000000000000000000000000000000000000000000000000000000000000",
+      "valid": true,
+      "matches": false,
+      "expected_tries": 1.157920892373162e+77
+    },
+    {
+      "rule": "0000000000000000000000000000000000000000000000000000000000000000.0",
+      "valid": true,
+      "matches": false,
+      "expected_tries": 1.157920892373162e+77
+    },
+    {
+      "rule": "0000000000000000000000000000000000000000000000000000000000000000.1",
+      "valid": false
+    },
+    {
+      "rule": "00000000000000000000000000000000000000000000000000000000000000000",
+      "valid": false
+    }
+  ],
+  "perpetual": [
+    {
+      "vec": "7777",
+      "mints": 0,
+      "max_mints": 10000,
+      "inc": 1,
+      "start": 64,
+      "expected": "7777",
+      "next": "77770",
+      "txid_ok": false,
+      "matched": null
+    },
+    {
+      "vec": "7777",
+      "mints": 9999,
+      "max_mints": 10000,
+      "inc": 1,
+      "start": 64,
+      "expected": "7777",
+      "next": "77770",
+      "txid_ok": false,
+      "matched": null
+    },
+    {
+      "vec": "7777",
+      "mints": 10000,
+      "max_mints": 10000,
+      "inc": 1,
+      "start": 64,
+      "expected": "7777.1",
+      "next": "77770",
+      "txid_ok": false,
+      "matched": null
+    },
+    {
+      "vec": "7777",
+      "mints": 160000,
+      "max_mints": 10000,
+      "inc": 1,
+      "start": 64,
+      "expected": "77770",
+      "next": "777700",
+      "txid_ok": false,
+      "matched": null
+    },
+    {
+      "vec": "abcd",
+      "mints": 25000,
+      "max_mints": 10000,
+      "inc": 8,
+      "start": 72,
+      "expected": "abcd0.8",
+      "next": "abcd00",
+      "txid_ok": false,
+      "matched": null
+    },
+    {
+      "vec": "0000",
+      "mints": 0,
+      "max_mints": 10000,
+      "inc": 1,
+      "start": 64,
+      "expected": "0000",
+      "next": "00000",
+      "txid_ok": true,
+      "matched": "0000"
+    }
+  ]
+}

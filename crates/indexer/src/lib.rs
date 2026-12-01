@@ -10,6 +10,7 @@ mod renumber;
 mod drc20_replay;
 mod dfeed;
 pub mod dalkanes;
+pub mod datomicals;
 mod dunes;
 mod dune_replay;
 pub mod bootstrap;
@@ -34,6 +35,7 @@ pub use drc20_replay::{
 pub use dune_replay::{DuneReplayStatus, dune_replay_failed, dune_replay_status, dunes_rebuilt, run_dune_replay};
 pub use dunes::{Entry as DuneProtocolEntry, dune_entries, dune_entry, dune_holders_built, dune_number, format_id as format_dune_id};
 pub use dalkanes::run_dalkanes_index;
+pub use datomicals::run_datomicals_index;
 pub use dfeed::{DfRecord, DfeedStatus, dfeed_by_account, dfeed_by_inscription, dfeed_by_txid, dfeed_pointing_at, dfeed_records, dfeed_status, run_dfeed_index};
 
 pub use tap::{
@@ -2870,8 +2872,10 @@ pub fn list_spendable_utxos_for_address(config: &Config, address: &str) -> Resul
     let with_dunes = dunes::holding_outpoints(&db, &keys)?;
     // Ðalkanes parcels ride outputs too: spending one as plain DOGE would move them
     let parcels = dalkanes::parcels_on(&db, &keys)?;
-    for ((((outpoint, sats), hit), has_dunes), parcel) in chunk.iter().zip(inscribed).zip(with_dunes).zip(parcels) {
-      if hit.is_none() && !has_dunes && parcel.is_empty() {
+    // and Datomicals: a plain spend moves an atomical by the transfer rules, often into change or fees
+    let atoms = datomicals::atoms_on(&db, &keys)?;
+    for (((((outpoint, sats), hit), has_dunes), parcel), atom) in chunk.iter().zip(inscribed).zip(with_dunes).zip(parcels).zip(atoms) {
+      if hit.is_none() && !has_dunes && parcel.is_empty() && atom.is_empty() {
         utxos.push((outpoint.clone(), *sats));
       }
     }
@@ -2912,6 +2916,13 @@ pub struct UnspentDrc20 {
   pub decimals: u8,
 }
 
+/// Datomicals on an unspent output: `id` is the atomical's compact id, `units` 1 for an NFT.
+#[derive(Debug, Serialize, Clone)]
+pub struct UnspentDatomical {
+  pub id: String,
+  pub units: String,
+}
+
 /// One unspent output of an address with everything it carries.
 #[derive(Debug, Serialize, Clone)]
 pub struct Unspent {
@@ -2927,6 +2938,9 @@ pub struct Unspent {
   /// Ðalkanes parcels (spec §16). Spending the output without a Ðalkanes message moves them to the
   /// spending transaction's first non-OP_RETURN output.
   pub dalkanes: Vec<UnspentDalkane>,
+  /// Datomicals (spec github.com/jonheaven/datomicals §11). Spending the output moves them by the
+  /// transfer rules; a plain spend can burn them.
+  pub datomicals: Vec<UnspentDatomical>,
 }
 
 /// Every unspent output of `address`, each with the inscriptions, Dunes and
@@ -2961,6 +2975,7 @@ pub fn list_unspent_for_address(config: &Config, address: &str) -> Result<Vec<Un
     let keys: Vec<&str> = chunk.iter().map(|(outpoint, _)| outpoint.as_str()).collect();
     let inscribed = inscriptions_by_outpoint.multi_get(&keys)?;
     let mut parcels = dalkanes::parcels_on(&db, &keys)?.into_iter();
+    let mut atoms = datomicals::atoms_on(&db, &keys)?.into_iter();
     // Which outputs hold dunes, then what each of those holds.
     let with_dunes = dunes::holding_outpoints(&db, &keys)?;
     let mut dunes: HashMap<&str, Vec<UnspentDune>> = HashMap::new();
@@ -3008,15 +3023,17 @@ pub fn list_unspent_for_address(config: &Config, address: &str) -> Result<Vec<Un
       }
       let dunes_here = dunes.remove(outpoint.as_str()).unwrap_or_default();
       let dalk: Vec<UnspentDalkane> = parcels.next().unwrap_or_default().into_iter().map(|(id, amount)| UnspentDalkane { id, amount }).collect();
+      let datom: Vec<UnspentDatomical> = atoms.next().unwrap_or_default().into_iter().map(|(id, units)| UnspentDatomical { id, units }).collect();
       out.push(Unspent {
         txid: txid.to_string(),
         vout,
         satoshis: *sats,
-        spendable: entries.is_empty() && dunes_here.is_empty() && dalk.is_empty(),
+        spendable: entries.is_empty() && dunes_here.is_empty() && dalk.is_empty() && datom.is_empty(),
         inscriptions: entries.into_iter().map(|(offset, id)| UnspentInscription { id, offset }).collect(),
         dunes: dunes_here,
         drc20,
         dalkanes: dalk,
+        datomicals: datom,
       });
     }
   }

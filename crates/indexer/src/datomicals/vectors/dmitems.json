@@ -1,0 +1,219 @@
+{
+  "spec": "datomicals container items",
+  "merkle_root": "cd499dbc41e009e826d20e5f2410ac89a5bca4f81198e92f9075576f9c66a871",
+  "leaves": [
+    {
+      "name": "dog-0001",
+      "bitworkc": "any",
+      "bitworkr": "any",
+      "leaf_string": "dog-0001:any:any:image.png:2afdb7dda1f2e087068db6b04f5a4141142f17fe90b39b05db29f1dd33b1d668",
+      "leaf": "f3bd0eb8944c2f157f9f64106934a577da3bcc5b5f7df5ae9837dbb4d6145eaf"
+    },
+    {
+      "name": "dog-0002",
+      "bitworkc": "7777",
+      "bitworkr": "any",
+      "leaf_string": "dog-0002:7777:any:image.png:e6194cbfdef36c5f99e9b9901d1e0be0b6a35fc97fe095b567360710775f57e3",
+      "leaf": "bfb8eb70ca3cb5e6dff1e3876caaeaa23a3900468d53d2ac8c33385f783de8c7"
+    },
+    {
+      "name": "dog-0003",
+      "bitworkc": "any",
+      "bitworkr": "88",
+      "leaf_string": "dog-0003:any:88:image.png:3e00133cf352a8c64d2ebc8a3465afa2d141c07f55aa6a3548eaa9c56f9e2ef6",
+      "leaf": "32d912f6db305693079ef7621b58c172cc6e56533fd530530f24a61cfc2abfe3"
+    },
+    {
+      "name": "dog-0004",
+      "bitworkc": "aa",
+      "bitworkr": "bb",
+      "leaf_string": "dog-0004:aa:bb:image.png:9b0d5dfa773afa05bd464c2a3d5aec6773b38c2c3a9db2487e4e1a7fc9ceb735",
+      "leaf": "5885d1ebbbdd19528e9cced30bc709aa107bcef6f11d59b71d659921b405491f"
+    }
+  ],
+  "claims": [
+    {
+      "label": "dog-0001 as committed",
+      "request_dmitem": "dog-0001",
+      "bitworkc": null,
+      "bitworkr": null,
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652031",
+      "main_hash": "2afdb7dda1f2e087068db6b04f5a4141142f17fe90b39b05db29f1dd33b1d668",
+      "proof": [
+        {
+          "p": true,
+          "d": "bfb8eb70ca3cb5e6dff1e3876caaeaa23a3900468d53d2ac8c33385f783de8c7"
+        },
+        {
+          "p": true,
+          "d": "40bf4a25271885bb457e9407b667140777a1c9c50ea7fdc699a7758d86e36a29"
+        }
+      ],
+      "valid": true,
+      "committed_bitwork": [
+        "any",
+        "any"
+      ]
+    },
+    {
+      "label": "dog-0002 as committed",
+      "request_dmitem": "dog-0002",
+      "bitworkc": "7777",
+      "bitworkr": null,
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652032",
+      "main_hash": "e6194cbfdef36c5f99e9b9901d1e0be0b6a35fc97fe095b567360710775f57e3",
+      "proof": [
+        {
+          "p": false,
+          "d": "f3bd0eb8944c2f157f9f64106934a577da3bcc5b5f7df5ae9837dbb4d6145eaf"
+        },
+        {
+          "p": true,
+          "d": "40bf4a25271885bb457e9407b667140777a1c9c50ea7fdc699a7758d86e36a29"
+        }
+      ],
+      "valid": true,
+      "committed_bitwork": [
+        "7777",
+        "any"
+      ]
+    },
+    {
+      "label": "dog-0003 as committed",
+      "request_dmitem": "dog-0003",
+      "bitworkc": null,
+      "bitworkr": "88",
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652033",
+      "main_hash": "3e00133cf352a8c64d2ebc8a3465afa2d141c07f55aa6a3548eaa9c56f9e2ef6",
+      "proof": [
+        {
+          "p": true,
+          "d": "5885d1ebbbdd19528e9cced30bc709aa107bcef6f11d59b71d659921b405491f"
+        },
+        {
+          "p": false,
+          "d": "d0f9b40cb049134e8f31082d6108a496e5aca3138c08181ba1872562776eb828"
+        }
+      ],
+      "valid": true,
+      "committed_bitwork": [
+        "any",
+        "88"
+      ]
+    },
+    {
+      "label": "dog-0004 as committed",
+      "request_dmitem": "dog-0004",
+      "bitworkc": "aa",
+      "bitworkr": "bb",
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652034",
+      "main_hash": "9b0d5dfa773afa05bd464c2a3d5aec6773b38c2c3a9db2487e4e1a7fc9ceb735",
+      "proof": [
+        {
+          "p": false,
+          "d": "32d912f6db305693079ef7621b58c172cc6e56533fd530530f24a61cfc2abfe3"
+        },
+        {
+          "p": false,
+          "d": "d0f9b40cb049134e8f31082d6108a496e5aca3138c08181ba1872562776eb828"
+        }
+      ],
+      "valid": true,
+      "committed_bitwork": [
+        "aa",
+        "bb"
+      ]
+    },
+    {
+      "label": "extra bitwork still finds the any/any leaf",
+      "request_dmitem": "dog-0001",
+      "bitworkc": "1234",
+      "bitworkr": null,
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652031",
+      "main_hash": "2afdb7dda1f2e087068db6b04f5a4141142f17fe90b39b05db29f1dd33b1d668",
+      "proof": [
+        {
+          "p": true,
+          "d": "bfb8eb70ca3cb5e6dff1e3876caaeaa23a3900468d53d2ac8c33385f783de8c7"
+        },
+        {
+          "p": true,
+          "d": "40bf4a25271885bb457e9407b667140777a1c9c50ea7fdc699a7758d86e36a29"
+        }
+      ],
+      "valid": true,
+      "committed_bitwork": [
+        "any",
+        "any"
+      ]
+    },
+    {
+      "label": "missing committed bitworkc",
+      "request_dmitem": "dog-0002",
+      "bitworkc": null,
+      "bitworkr": null,
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652032",
+      "main_hash": "e6194cbfdef36c5f99e9b9901d1e0be0b6a35fc97fe095b567360710775f57e3",
+      "proof": [
+        {
+          "p": false,
+          "d": "f3bd0eb8944c2f157f9f64106934a577da3bcc5b5f7df5ae9837dbb4d6145eaf"
+        },
+        {
+          "p": true,
+          "d": "40bf4a25271885bb457e9407b667140777a1c9c50ea7fdc699a7758d86e36a29"
+        }
+      ],
+      "valid": false,
+      "committed_bitwork": null
+    },
+    {
+      "label": "wrong image bytes",
+      "request_dmitem": "dog-0003",
+      "bitworkc": null,
+      "bitworkr": "88",
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d616765203321",
+      "main_hash": "07b86b6cf79cec930dec30f683c5838e64a735199749c86a395a824075aa1de2",
+      "proof": [
+        {
+          "p": true,
+          "d": "5885d1ebbbdd19528e9cced30bc709aa107bcef6f11d59b71d659921b405491f"
+        },
+        {
+          "p": false,
+          "d": "d0f9b40cb049134e8f31082d6108a496e5aca3138c08181ba1872562776eb828"
+        }
+      ],
+      "valid": false,
+      "committed_bitwork": null
+    },
+    {
+      "label": "proof for another item",
+      "request_dmitem": "dog-0004",
+      "bitworkc": "aa",
+      "bitworkr": "bb",
+      "main": "image.png",
+      "main_bytes": "89504e47207465737420696d6167652034",
+      "main_hash": "9b0d5dfa773afa05bd464c2a3d5aec6773b38c2c3a9db2487e4e1a7fc9ceb735",
+      "proof": [
+        {
+          "p": true,
+          "d": "bfb8eb70ca3cb5e6dff1e3876caaeaa23a3900468d53d2ac8c33385f783de8c7"
+        },
+        {
+          "p": true,
+          "d": "40bf4a25271885bb457e9407b667140777a1c9c50ea7fdc699a7758d86e36a29"
+        }
+      ],
+      "valid": false,
+      "committed_bitwork": null
+    }
+  ]
+}

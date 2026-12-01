@@ -175,6 +175,18 @@ async fn run() -> Result<()> {
     }
   });
 
+  // Ðatomicals: the Atomicals protocol on Dogecoin (github.com/jonheaven/datomicals), read
+  // block by block from mainnet activation (6,479,550).
+  let c = cfg.clone();
+  tokio::spawn(async move {
+    loop {
+      if let Err(e) = dogeord_indexer::run_datomicals_index(c.clone()).await {
+        error!("datomicals index stopped, restarting in a minute: {e:#}");
+      }
+      tokio::time::sleep(Duration::from_secs(60)).await;
+    }
+  });
+
   // D:// (DogeFeed's protocol): posts, comments, quotes and their payments,
   // checked against the registrar, following the main index.
   let c = cfg.clone();

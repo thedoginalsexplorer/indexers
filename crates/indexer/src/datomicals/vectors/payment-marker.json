@@ -1,0 +1,42 @@
+{
+  "spec": "datomicals payment marker",
+  "markers": [
+    {
+      "kind": "subrealm",
+      "for": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+      "script": "6a27d30170d23166d7a58b8a65299eac96d620a101efb2a66c333bb89e7eb9b184c341b9b600000000",
+      "len": 41,
+      "parsed": "subrealm"
+    },
+    {
+      "kind": "dmitem",
+      "for": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+      "script": "6a27d30164d23166d7a58b8a65299eac96d620a101efb2a66c333bb89e7eb9b184c341b9b600000000",
+      "len": 41,
+      "parsed": "dmitem"
+    }
+  ],
+  "not_markers": [
+    {
+      "name": "Atomicals BTC marker (ASCII atom)",
+      "script": "6a0461746f6d017024d23166d7a58b8a65299eac96d620a101efb2a66c333bb89e7eb9b184c341b9b600000000",
+      "parsed": null
+    },
+    {
+      "name": "unknown version",
+      "script": "6a27d30270d23166d7a58b8a65299eac96d620a101efb2a66c333bb89e7eb9b184c341b9b600000000",
+      "parsed": null
+    },
+    {
+      "name": "unknown kind",
+      "script": "6a27d30171d23166d7a58b8a65299eac96d620a101efb2a66c333bb89e7eb9b184c341b9b600000000",
+      "parsed": null
+    },
+    {
+      "name": "Dunes code 0xD0",
+      "script": "6a27d00170d23166d7a58b8a65299eac96d620a101efb2a66c333bb89e7eb9b184c341b9b600000000",
+      "parsed": null
+    }
+  ],
+  "note": "Every marker is also a Dogetag (any non-empty OP_RETURN). Classification there is unchanged."
+}

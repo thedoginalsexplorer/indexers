@@ -1,0 +1,363 @@
+{
+  "spec": "datomicals names",
+  "constants": {
+    "NAME_WINDOW": 30,
+    "SUBNAME_PAYMENT_WINDOW": 150
+  },
+  "names": [
+    {
+      "kind": "ticker",
+      "name": "doge",
+      "valid": true
+    },
+    {
+      "kind": "ticker",
+      "name": "a",
+      "valid": true
+    },
+    {
+      "kind": "ticker",
+      "name": "abcdefghijklmnopqrstu",
+      "valid": true
+    },
+    {
+      "kind": "ticker",
+      "name": "abcdefghijklmnopqrstuv",
+      "valid": false
+    },
+    {
+      "kind": "ticker",
+      "name": "Doge",
+      "valid": false
+    },
+    {
+      "kind": "ticker",
+      "name": "do-ge",
+      "valid": false
+    },
+    {
+      "kind": "ticker",
+      "name": "doge\n",
+      "valid": false
+    },
+    {
+      "kind": "realm",
+      "name": "doge",
+      "valid": true
+    },
+    {
+      "kind": "realm",
+      "name": "1doge",
+      "valid": false
+    },
+    {
+      "kind": "realm",
+      "name": "such-wow",
+      "valid": true
+    },
+    {
+      "kind": "realm",
+      "name": "-doge",
+      "valid": false
+    },
+    {
+      "kind": "realm",
+      "name": "doge-",
+      "valid": false
+    },
+    {
+      "kind": "realm",
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": true
+    },
+    {
+      "kind": "realm",
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false
+    },
+    {
+      "kind": "realm",
+      "name": "doge.wow",
+      "valid": false
+    },
+    {
+      "kind": "subname",
+      "name": "1doge",
+      "valid": true
+    },
+    {
+      "kind": "subname",
+      "name": "wow",
+      "valid": true
+    },
+    {
+      "kind": "subname",
+      "name": "-wow",
+      "valid": false
+    }
+  ],
+  "rule_patterns": [
+    {
+      "pattern": "[a-z]{3,}",
+      "valid": true,
+      "matches": {
+        "dog": true,
+        "do": false,
+        "doggo": true,
+        "dog1": false
+      }
+    },
+    {
+      "pattern": "^[0-9]{4}$",
+      "valid": true,
+      "matches": {
+        "1234": true,
+        "12345": false,
+        "abcd": false
+      }
+    },
+    {
+      "pattern": "dog.*",
+      "valid": true,
+      "matches": {
+        "dog": true,
+        "doge": true,
+        "hotdog": false
+      }
+    },
+    {
+      "pattern": "[a-z0-9-]+",
+      "valid": true,
+      "matches": {
+        "such-wow": true,
+        "UP": false
+      }
+    },
+    {
+      "pattern": "(a|b)",
+      "valid": false,
+      "matches": null
+    },
+    {
+      "pattern": "a|b",
+      "valid": false,
+      "matches": null
+    },
+    {
+      "pattern": "\\d+",
+      "valid": false,
+      "matches": null
+    },
+    {
+      "pattern": "^[0-9--4]$",
+      "valid": true,
+      "matches": {
+        "4": true,
+        "5": true,
+        "-": true,
+        "a": false
+      }
+    },
+    {
+      "pattern": "[z-a]",
+      "valid": false,
+      "matches": null
+    },
+    {
+      "pattern": "[a--]",
+      "valid": false,
+      "matches": null
+    },
+    {
+      "pattern": ".*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*x",
+      "valid": true,
+      "matches": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": false,
+        "aax": true
+      }
+    }
+  ],
+  "name_status": [
+    {
+      "name": "single claim inside the window",
+      "candidates": [
+        [
+          1000,
+          5,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+        ]
+      ],
+      "height": 1029,
+      "status": "pending",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "single claim after the window",
+      "candidates": [
+        [
+          1000,
+          5,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+        ]
+      ],
+      "height": 1030,
+      "status": "verified",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "earlier commit wins even if revealed later",
+      "candidates": [
+        [
+          1001,
+          0,
+          0,
+          "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0"
+        ],
+        [
+          1000,
+          9,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+        ]
+      ],
+      "height": 1100,
+      "status": "verified",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "same block: lower tx index wins",
+      "candidates": [
+        [
+          1000,
+          9,
+          0,
+          "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0"
+        ],
+        [
+          1000,
+          3,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+        ]
+      ],
+      "height": 1100,
+      "status": "verified",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    }
+  ],
+  "subname_status": [
+    {
+      "name": "paid, first, after name window",
+      "candidates": [
+        [
+          1000,
+          1,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+          true
+        ]
+      ],
+      "height": 1030,
+      "status": "verified",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "paid, inside name window",
+      "candidates": [
+        [
+          1000,
+          1,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+          true
+        ]
+      ],
+      "height": 1010,
+      "status": "pending",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "unpaid, waiting",
+      "candidates": [
+        [
+          1000,
+          1,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+          false
+        ]
+      ],
+      "height": 1040,
+      "status": "pending_awaiting_payment",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "first expired unpaid, second paid",
+      "candidates": [
+        [
+          1000,
+          1,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+          false
+        ],
+        [
+          1010,
+          1,
+          0,
+          "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+          true
+        ]
+      ],
+      "height": 1150,
+      "status": "pending_previous_candidate_payment",
+      "leader": "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0"
+    },
+    {
+      "name": "first unpaid in window, second paid",
+      "candidates": [
+        [
+          1000,
+          1,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+          false
+        ],
+        [
+          1001,
+          1,
+          0,
+          "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+          true
+        ]
+      ],
+      "height": 1100,
+      "status": "pending_awaiting_payment",
+      "leader": "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0"
+    },
+    {
+      "name": "all expired unpaid",
+      "candidates": [
+        [
+          1000,
+          1,
+          0,
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+          false
+        ],
+        [
+          1001,
+          1,
+          0,
+          "12ca8b470dd4f5e140da9b6c62770a622968d33d913689f3cf0263bb3ce46351i0",
+          false
+        ]
+      ],
+      "height": 1200,
+      "status": null,
+      "leader": null
+    }
+  ]
+}
