@@ -56,6 +56,244 @@
       "cbor": "a1",
       "valid": false,
       "error": "malformed CBOR"
+    },
+    {
+      "name": "C1 tag",
+      "cbor": "a16161c11a00000000",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C2 non-shortest integer",
+      "cbor": "a161611817",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C2 non-shortest text length",
+      "cbor": "a16161780178",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C2 non-shortest map length",
+      "cbor": "b801616101",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C3 indefinite map",
+      "cbor": "bf616101ff",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C3 indefinite array",
+      "cbor": "a161619f01ff",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C3 indefinite text",
+      "cbor": "a161617f6178ff",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C3 reserved additional information",
+      "cbor": "a161611c",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C4 undefined",
+      "cbor": "a16161f7",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C4 other simple value",
+      "cbor": "a16161f0",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C5 half-float NaN",
+      "cbor": "a16161f97e00",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C5 single-float infinity",
+      "cbor": "a16161fa7f800000",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C5 double-float minus infinity",
+      "cbor": "a16161fbfff0000000000000",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C5 half-float -0.0 is allowed",
+      "cbor": "a16161f98000",
+      "valid": true,
+      "decoded": {
+        "a": -0.0
+      }
+    },
+    {
+      "name": "C5 half-float 1.5 is allowed",
+      "cbor": "a16161f93e00",
+      "valid": true,
+      "decoded": {
+        "a": 1.5
+      }
+    },
+    {
+      "name": "C6 invalid UTF-8 value",
+      "cbor": "a1616162c328",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C6 invalid UTF-8 key",
+      "cbor": "a162c32801",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C7 integer key, nested",
+      "cbor": "a16161a10102",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C7 byte-string key",
+      "cbor": "a1416101",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C8 duplicate key, nested",
+      "cbor": "a16161a2617801617802",
+      "valid": false,
+      "error": "duplicate map key"
+    },
+    {
+      "name": "C8 duplicate bitworkc",
+      "cbor": "a268626974776f726b63643030303068626974776f726b636466666666",
+      "valid": false,
+      "error": "duplicate map key"
+    },
+    {
+      "name": "C9 depth 32 is allowed",
+      "cbor": "a1616181818181818181818181818181818181818181818181818181818181818100",
+      "valid": true,
+      "decoded": {
+        "a": [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    0
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "C9 depth 33",
+      "cbor": "a161618181818181818181818181818181818181818181818181818181818181818100",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "C10 two items",
+      "cbor": "a0a0",
+      "valid": false,
+      "error": "trailing bytes after CBOR item"
+    },
+    {
+      "name": "C11 2^64 - 1 is allowed",
+      "cbor": "a161611bffffffffffffffff",
+      "valid": true,
+      "decoded": {
+        "a": 18446744073709551615
+      }
+    },
+    {
+      "name": "C11 -2^64 is allowed",
+      "cbor": "a161613bffffffffffffffff",
+      "valid": true,
+      "decoded": {
+        "a": -18446744073709551616
+      }
+    },
+    {
+      "name": "truncated integer",
+      "cbor": "a161611a0000",
+      "valid": false,
+      "error": "malformed CBOR"
+    },
+    {
+      "name": "args not a map",
+      "cbor": "a1646172677301",
+      "valid": false,
+      "error": "args is not a map"
     }
   ]
 }

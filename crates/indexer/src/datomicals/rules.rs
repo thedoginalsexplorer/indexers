@@ -127,6 +127,9 @@ pub fn parse_pushes(script: &[u8]) -> Option<Vec<Vec<u8>>> {
       OP_1..=OP_16 => vec![op - OP_1 + 1],
       _ => return None,
     };
+    if data.len() > MAX_SCRIPT_ELEMENT_SIZE {
+      return None; // above the 520-byte element limit: not a valid push
+    }
     out.push(data);
   }
   // minimality: re-encode and compare

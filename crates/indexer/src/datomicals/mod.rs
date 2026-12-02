@@ -1,5 +1,5 @@
 //! Datomicals: the Atomicals protocol ported to Dogecoin (github.com/jonheaven/datomicals, spec
-//! v0.2.2). Objects are minted with a P2SH commit/reveal, sit on ordinary outputs and move when
+//! v1.0). Objects are minted with a P2SH commit/reveal, sit on ordinary outputs and move when
 //! those outputs are spent: NFTs, DARC-20 tokens (`ft`, `dft`/`dmt`, perpetual bitwork), realms,
 //! subrealms, containers and their items, `mod` state, events and seals.
 //!
@@ -39,7 +39,7 @@ pub const ACTIVATION: u64 = rules::ACTIVATION_HEIGHT;
 const STATE_KEY: &[u8] = b"datom_state_v1";
 /// The rules this index was built with. Raising it clears the Datomicals trees and replays from
 /// activation.
-const RULES: u64 = 1;
+const RULES: u64 = 2; // 2: spec 1.0 (jonheaven/datomicals d6362cb)
 const RULES_KEY: &[u8] = b"datom_rules";
 /// Undo records and block hashes kept for reorgs.
 const KEEP: u64 = 200;
@@ -836,6 +836,10 @@ impl<'a> Blk<'a> {
     }
     let req = reqs.first().copied();
     let immutable = args.get("i") == Some(&Value::Bool(true));
+    // as upstream: an `i` that is set but not exactly true makes the mint invalid (§9.1)
+    if matches!(op, "nft" | "ft" | "dft") && opt(args, "i").is_some() && !immutable {
+      return fail("args.i is set but not true");
+    }
     if let Some(parents) = opt(args, "parents") {
       let Value::Map(parents) = parents else { return fail("parents not a map") };
       for (pid, minv) in parents {
@@ -891,6 +895,12 @@ impl<'a> Blk<'a> {
     let mut name_claim: Option<(&str, String)> = None;
     let mut sub_claim: Option<(&str, Id36, String, SubCand)> = None;
     match op {
+      "nft" if ["request_realm", "request_subrealm", "request_container", "request_dmitem"]
+        .iter()
+        .any(|k| args.get(k).and_then(Value::text) == Some("")) =>
+      {
+        return fail("empty request_* name");
+      }
       "nft" => match req {
         Some("request_ticker") => return fail("request_ticker on nft"),
         Some(r @ ("request_realm" | "request_container")) => {
@@ -1011,10 +1021,11 @@ impl<'a> Blk<'a> {
           return fail("immutable ft");
         }
         rec.kind = "FT".into();
+        // every ticker claim needs bitworkc, the direct ft too (upstream's is_name_type_require_bitwork)
+        if !need_name_bitwork() {
+          return fail("name needs bitworkc >= 4 hex digits");
+        }
         if op == "dft" {
-          if !need_name_bitwork() {
-            return fail("name needs bitworkc >= 4 hex digits");
-          }
           let int = |k: &str| args.get(k).and_then(Value::int);
           let ma = match int("mint_amount") {
             Some(v) if (rules::DFT_MINT_AMOUNT_MIN..=rules::DFT_MINT_AMOUNT_MAX).contains(&v) => v,
@@ -1202,14 +1213,16 @@ impl<'a> Blk<'a> {
     ))
   }
 
-  /// §10.5: payment markers of this transaction, after its mint and transfer.
-  fn payments(&mut self, tx: &DTx, op: Option<&str>, new_atoms: &BTreeMap<usize, BTreeMap<Id36, u128>>) -> Result<Vec<String>> {
+  /// §10.5: the transaction's first payment marker (as upstream, later ones are ignored), paid
+  /// by what this transaction's transfer `moved` onto its outputs (not units a `dmt` minted).
+  fn payments(&mut self, tx: &DTx, op: Option<&str>, moved: &BTreeMap<usize, BTreeMap<Id36, u128>>) -> Result<Vec<String>> {
     if op == Some("y") {
       return Ok(Vec::new());
     }
     let mut done = Vec::new();
-    for out in &tx.outputs {
-      let Some((kind, cid)) = rules::parse_payment_marker(&out.script) else { continue };
+    let first = tx.outputs.iter().find_map(|o| rules::parse_payment_marker(&o.script));
+    #[allow(for_loops_over_fallibles)] // one marker at most; `continue` skips it
+    for (kind, cid) in first {
       if payment_of(&self.w, &cid)?.is_some() {
         continue;
       }
@@ -1232,7 +1245,7 @@ impl<'a> Blk<'a> {
             return false;
           }
           let have = match (tok, tok36) {
-            (Some(_), Some(t)) => new_atoms.get(&i).and_then(|m| m.get(&t)).copied().unwrap_or(0),
+            (Some(_), Some(t)) => moved.get(&i).and_then(|m| m.get(&t)).copied().unwrap_or(0),
             (Some(_), None) => 0,
             (None, _) => o2.value as u128,
           };
@@ -1255,8 +1268,6 @@ impl<'a> Blk<'a> {
     // 1. atomicals on the inputs
     let mut held: BTreeMap<usize, Vec<Held>> = BTreeMap::new();
     let mut in_value: BTreeMap<usize, u64> = BTreeMap::new();
-    // per input, FT compact ids in text order (for `evt`)
-    let mut ft_text: BTreeMap<usize, Vec<String>> = BTreeMap::new();
     let mut senders: Vec<String> = Vec::new();
     for (i, inp) in tx.inputs.iter().enumerate() {
       let Some((pt, pv)) = &inp.prev else { continue };
@@ -1267,23 +1278,18 @@ impl<'a> Blk<'a> {
       let who = holder_label(&u.address, &script);
       self.w.put(T_IDX, k_addr_out(&who, &op), None);
       let mut list = Vec::new();
-      let mut fts = Vec::new();
       let mut atoms = u.atoms.clone();
       atoms.sort();
       for (cid, nft, units) in &atoms {
         let id = id_of(cid)?;
         let units: u128 = units.parse().context("stored units")?;
         list.push(Held { id, nft: *nft, units });
-        if !nft {
-          fts.push(cid.clone());
-        }
         self.w.put(T_IDX, k_loc(&id, &op), None);
         self.holder_add(&id, &who, -(units as i128), -1)?;
         rec.inputs.push(Moved { n: i as u32, id: cid.clone(), units: units.to_string(), address: Some(who.clone()) });
       }
       held.insert(i, list);
       in_value.insert(i, u.value);
-      ft_text.insert(i, fts);
       if !senders.contains(&who) {
         senders.push(who);
       }
@@ -1329,13 +1335,13 @@ impl<'a> Blk<'a> {
         }
       }
       (Some("evt"), Some(e)) => {
-        let mut targets: Vec<Id36> = moving.clone();
-        if let Some(first) = ft_text.values().flatten().next() {
-          targets.push(id_of(first)?);
-        }
-        for a in &targets {
-          self.w.put(T_DATA, d_evt(a, height, ti), Some(e.payload.clone()));
-          rec.events.push(compact_id(a));
+        // as upstream: no event on an immutable NFT (the FT's comes after the transfer)
+        for a in &moving {
+          let Some(r) = atom_get(&self.w, a)? else { continue };
+          if !r.immutable {
+            self.w.put(T_DATA, d_evt(a, height, ti), Some(e.payload.clone()));
+            rec.events.push(r.id);
+          }
         }
       }
       (Some("dat"), Some(e)) => {
@@ -1352,6 +1358,16 @@ impl<'a> Blk<'a> {
     let route_op = op.as_deref().filter(|o| matches!(*o, "x" | "y" | "z" | "sl"));
     let route_payload = payload.as_ref().filter(|_| matches!(route_op, Some("y" | "z")));
     let tr = rules::transfer(&held, &outs, route_op, route_payload);
+    if let (Some("evt"), Some(e)) = (op.as_deref(), &env) {
+      // the first FT: inputs in order, then 36-byte id order (upstream's FIFO list), and only
+      // when this transfer puts FT units on an output
+      let first_ft = held.values().find_map(|l| l.iter().filter(|h| !h.nft).map(|h| h.id).min());
+      let placed = tr.outputs.values().flat_map(|m| m.keys()).any(|a| held.values().flatten().any(|h| h.id == *a && !h.nft));
+      if let Some(a) = first_ft.filter(|_| placed) {
+        self.w.put(T_DATA, d_evt(&a, height, ti), Some(e.payload.clone()));
+        rec.events.push(compact_id(&a));
+      }
+    }
     // 6. seals
     for a in &tr.sealed {
       if let Some(mut r) = atom_get(&self.w, a)? {
@@ -1396,7 +1412,7 @@ impl<'a> Blk<'a> {
     }
     rec.burned = burned.iter().map(|(id, u)| Units { id: compact_id(id), units: u.to_string() }).collect();
     // 8. payments
-    let paid = self.payments(tx, op.as_deref(), &new_atoms)?;
+    let paid = self.payments(tx, op.as_deref(), &tr.outputs)?;
     rec.payments = paid.clone();
     // 9. the fingerprint list
     let touched = recognised || !held.is_empty() || !paid.is_empty();

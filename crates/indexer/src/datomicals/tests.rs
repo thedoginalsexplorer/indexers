@@ -1,4 +1,4 @@
-//! Every vector file of github.com/jonheaven/datomicals (v0.2.2), loaded as published: the
+//! Every vector file of github.com/jonheaven/datomicals (v1.0), loaded as published: the
 //! stateless rules, and `ledger.json` replayed block by block (with rewinds) through the real
 //! ledger and store, compared with the reference snapshot after every step.
 
@@ -135,8 +135,20 @@ fn payloads() {
     let got = rules::decode_payload(&h(&c["cbor"]));
     assert_eq!(got.is_ok(), c["valid"].as_bool().unwrap(), "{}", c["name"]);
     if let (Ok(p), Some(d)) = (&got, c.get("decoded")) {
-      assert_eq!(p.to_json(), *d, "{}", c["name"]);
+      assert!(same_json(&p.to_json(), d), "{}: {} vs {}", c["name"], p.to_json(), d);
     }
+  }
+}
+
+/// Equal JSON, where an integer we render as text (outside i64/u64) may be a JSON number in the
+/// vectors, which serde_json reads as f64 (±2^64 are exact there).
+fn same_json(got: &serde_json::Value, want: &serde_json::Value) -> bool {
+  use serde_json::Value as J;
+  match (got, want) {
+    (J::String(s), J::Number(n)) if n.is_f64() => s.parse::<i128>().is_ok_and(|i| Some(i as f64) == n.as_f64()),
+    (J::Array(a), J::Array(b)) => a.len() == b.len() && a.iter().zip(b).all(|(x, y)| same_json(x, y)),
+    (J::Object(a), J::Object(b)) => a.len() == b.len() && a.iter().all(|(k, x)| b.get(k).is_some_and(|y| same_json(x, y))),
+    _ => got == want,
   }
 }
 
@@ -253,7 +265,11 @@ fn transfers() {
       );
     }
     let outs: Vec<TxOut> = c["outputs"].as_array().unwrap().iter().map(|o| TxOut { value: o["value"].as_u64().unwrap(), script: h(&o["script"]) }).collect();
-    let payload = (!c["payload"].is_null()).then(|| val(&c["payload"]));
+    // the strict-CBOR bytes when given (exact for floats, `true` and 2^64 - 1), as the indexer reads them
+    let payload = match c["payload_cbor"].as_str() {
+      Some(_) => Some(rules::decode_payload(&h(&c["payload_cbor"])).unwrap_or_else(|e| panic!("{}: {e:?}", c["name"]))),
+      None => (!c["payload"].is_null()).then(|| val(&c["payload"])),
+    };
     let r = rules::transfer(&inputs, &outs, c["op"].as_str(), payload.as_ref());
     let mut sealed: Vec<String> = r.sealed.iter().map(compact_id).collect();
     sealed.sort();

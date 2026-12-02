@@ -878,6 +878,633 @@
         },
         "sealed": []
       }
+    },
+    {
+      "name": "routing: y skip -1 counts as 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": -1
+      },
+      "payload_cbor": "a1784262326132326465633566636636653961396166383335626432356336326365646439636264343661306436646439383737356630643265383232633562366461693020",
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: y skip 2^64 - 1 passes every output, all units burned",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 18446744073709551615
+      },
+      "payload_cbor": "a178426232613232646563356663663665396139616638333562643235633632636564643963626434366130643664643938373735663064326538323263356236646169301bffffffffffffffff",
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: y skip -2^64 counts as 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": -18446744073709551616
+      },
+      "payload_cbor": "a178426232613232646563356663663665396139616638333562643235633632636564643963626434366130643664643938373735663064326538323263356236646169303bffffffffffffffff",
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: y skip as a float is not an integer, counts as 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000.0
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930fb41224f8000000000",
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "deviation: y skip true is not an integer, counts as 0",
+      "upstream_equal": false,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "y",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": true
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930f5",
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          },
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z amount 2^64 - 1 is capped by the output and the units",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "0": 18446744073709551615
+        }
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930a161301bffffffffffffffff",
+      "result": {
+        "outputs": {
+          "0": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z negative amount is ignored",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "0": -5,
+          "1": 400000
+        }
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930a261302461311a00061a80",
+      "result": {
+        "outputs": {
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z output index past the last output, units burned",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "2": 500000,
+          "1": 400000
+        }
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930a261321a0007a12061311a00061a80",
+      "result": {
+        "outputs": {
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "deviation: z keys '01', '-1' and ' 1' are not output indexes",
+      "upstream_equal": false,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "01": 500000,
+          "-1": 500000,
+          " 1": 500000
+        }
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930a36230311a0007a120622d311a0007a1206220311a0007a120",
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "deviation: z float amount is not an integer, ignored",
+      "upstream_equal": false,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 600000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 400000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "0": 600000.0,
+          "1": 400000
+        }
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930a26130fb41224f800000000061311a00061a80",
+      "result": {
+        "outputs": {
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 400000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 600000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z amount on an OP_RETURN output is ignored",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 0,
+          "script": "6a04deadbeef"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": {
+          "0": 500000,
+          "1": 500000
+        }
+      },
+      "payload_cbor": "a17842623261323264656335666366366539613961663833356264323563363263656464396362643436613064366464393837373566306432653832326335623664616930a261301a0007a12061311a0007a120",
+      "result": {
+        "outputs": {
+          "1": {
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 500000
+          }
+        },
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 500000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z nft to an output past the last, burned",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": {
+          "5": 1
+        }
+      },
+      "payload_cbor": "a17842623662393431633338346231623937653965623833623333366361366232656630316131323064363936616339653239363538613862613564373636333164326930a1613501",
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z nft value 2^64 - 1 is a positive integer",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": {
+          "1": 18446744073709551615
+        }
+      },
+      "payload_cbor": "a17842623662393431633338346231623937653965623833623333366361366232656630316131323064363936616339653239363538613862613564373636333164326930a161311bffffffffffffffff",
+      "result": {
+        "outputs": {
+          "1": {
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: z nft negative value, burned",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        },
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": {
+          "1": -1
+        }
+      },
+      "payload_cbor": "a17842623662393431633338346231623937653965623833623333366361366232656630316131323064363936616339653239363538613862613564373636333164326930a1613120",
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "deviation: z ft spec that is not a map, burned (upstream raises)",
+      "upstream_equal": false,
+      "inputs": {
+        "0": [
+          [
+            "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0",
+            "FT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "z",
+      "payload": {
+        "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": [
+          0,
+          1000000
+        ]
+      },
+      "payload_cbor": "a1784262326132326465633566636636653961396166383335626432356336326365646439636264343661306436646439383737356630643265383232633562366461693082001a000f4240",
+      "result": {
+        "outputs": {},
+        "burned": {
+          "b2a22dec5fcf6e9a9af835bd25c62cedd9cbd46a0d6dd98775f0d2e822c5b6dai0": 1000000
+        },
+        "sealed": []
+      }
+    },
+    {
+      "name": "routing: x with more nfts than outputs, the rest go to output 0",
+      "upstream_equal": true,
+      "inputs": {
+        "0": [
+          [
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0",
+            "NFT",
+            1000000
+          ],
+          [
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0",
+            "NFT",
+            1000000
+          ]
+        ]
+      },
+      "outputs": [
+        {
+          "value": 1000000,
+          "script": "76a914000000000000000000000000000000000000000088ac"
+        }
+      ],
+      "op": "x",
+      "payload": {},
+      "payload_cbor": "a0",
+      "result": {
+        "outputs": {
+          "0": {
+            "3e30e030facae8ace6d2610c005423c0dd7c8665799f639318efff58fd00493bi0": 1,
+            "b6b941c384b1b97e9eb83b336ca6b2ef01a120d696ac9e29658a8ba5d76631d2i0": 1
+          }
+        },
+        "burned": {},
+        "sealed": []
+      }
     }
   ]
 }
