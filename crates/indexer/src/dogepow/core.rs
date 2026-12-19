@@ -218,8 +218,8 @@ impl Params {
       max_per_block: 20,
       start_target: diff1().div_u64(1_000_000),
       max_target: diff1(),
-      reward: 100 * 100_000_000,
-      halving: 210_000,
+      reward: 2_500 * 100_000_000,
+      halving: 200_000,
       anchor_window: 10_080,
     }
   }

@@ -1,6 +1,32 @@
 use super::core::*;
 
 #[test]
+fn mainnet_supply_is_one_billion_work() {
+  let p = Params::mainnet(1000);
+  let rules = Rules { p: &p };
+  assert_eq!((p.reward, p.halving), (2_500 * 100_000_000, 200_000));
+  // the reward of the first claim of each era, and that it halves exactly at the boundary
+  assert_eq!(rules.reward(0), 2_500 * 100_000_000);
+  assert_eq!(rules.reward(199_999), 2_500 * 100_000_000);
+  assert_eq!(rules.reward(200_000), 1_250 * 100_000_000);
+  assert_eq!(rules.reward(400_000), 625 * 100_000_000);
+  // the whole series: just under 1,000,000,000 WORK, like Bitcoin's 21M
+  let mut total: u128 = 0;
+  let mut era = 0u64;
+  while rules.reward(era * p.halving) > 0 {
+    total += rules.reward(era * p.halving) as u128 * p.halving as u128;
+    era += 1;
+  }
+  assert_eq!(era, 38);
+  assert_eq!(total, 99_999_999_997_400_000);
+  assert!(total <= 1_000_000_000 * 100_000_000);
+  assert_eq!(rules.reward(38 * p.halving), 0);
+  // deploy costs are claim rewards: 10 / 5 / 1 / 1/2 / 1/10
+  let costs: Vec<u64> = [1, 2, 3, 4, 5, 12].iter().map(|&n| super::multi::deploy_cost(n, p.reward) / 100_000_000).collect();
+  assert_eq!(costs, vec![25_000, 12_500, 2_500, 1_250, 250, 250]);
+}
+
+#[test]
 fn mainnet_aims_for_one_claim_every_ten_blocks() {
   let p = Params::mainnet(1000);
   assert_eq!((p.epoch, p.blocks_per_claim, p.epoch % p.blocks_per_claim), (720, 10, 0));

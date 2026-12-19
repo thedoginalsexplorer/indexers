@@ -18,16 +18,18 @@ pub const SEC_POOL_REMOVE: u8 = 9;
 
 pub const TOKEN_DOMAIN: &[u8] = b"dogepow-token";
 
-/// Tiered WORK cost locked into a token's initial pool when deployed (SPEC section 10).
-pub fn deploy_cost(ticker_len: usize) -> u64 {
-  let work = match ticker_len {
-    1 => 1_000,
-    2 => 500,
-    3 => 100,
-    4 => 50,
-    _ => 10,
+/// Tiered WORK cost locked into a token's initial pool when deployed (SPEC section 10), in claim
+/// rewards: 10 / 5 / 1 / 1/2 / 1/10 of REWARD_0 by ticker length (mainnet: 25,000 / 12,500 / 2,500 /
+/// 1,250 / 250 WORK).
+pub fn deploy_cost(ticker_len: usize, reward0: u64) -> u64 {
+  let tenths: u128 = match ticker_len {
+    1 => 100,
+    2 => 50,
+    3 => 10,
+    4 => 5,
+    _ => 1,
   };
-  work * 100_000_000
+  (reward0 as u128 * tenths / 10).min(u64::MAX as u128) as u64
 }
 
 /// Exact integer square root of a 128-bit unsigned integer (fits in u64 since sqrt(u128::MAX) == u64::MAX).
@@ -1024,7 +1026,7 @@ impl<'p> Rules<'p> {
     } else if self.tok_start_target(f.start_difficulty.max(1)) == U320::default() {
       why = Some("start_difficulty too high");
     }
-    let cost = deploy_cost(f.ticker.len());
+    let cost = deploy_cost(f.ticker.len(), self.p.reward);
     if why.is_none() && unalloc.get(&0).copied().unwrap_or(0) < cost {
       why = Some("not enough WORK");
     }
