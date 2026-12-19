@@ -3232,12 +3232,12 @@ pub fn list_spendable_utxos_for_address(config: &Config, address: &str) -> Resul
     // and bonestones the Bones index places where the main index has nothing (fee-spent stones
     // it calls lost, which Bones moves to the coinbase)
     let stones = bones::stones_on(&db, &keys)?;
-    // and DogePoW WORK: a plain spend moves it to the first non-OP_RETURN output
-    let work = dogepow::live::work_on(&db, &keys)?;
-    for ((((((((outpoint, sats), hit), has_dunes), parcel), atom), bone), stone), w) in
-      chunk.iter().zip(inscribed).zip(with_dunes).zip(parcels).zip(atoms).zip(bones).zip(stones).zip(work)
+    // and DogePoW assets (WORK, deployed tokens, LP shares): a plain spend moves them to the first non-OP_RETURN output
+    let dpw = dogepow::live::assets_on(&db, &keys)?;
+    for ((((((((outpoint, sats), hit), has_dunes), parcel), atom), bone), stone), dp) in
+      chunk.iter().zip(inscribed).zip(with_dunes).zip(parcels).zip(atoms).zip(bones).zip(stones).zip(dpw)
     {
-      if hit.is_none() && !has_dunes && parcel.is_empty() && atom.is_empty() && bone.is_empty() && stone.is_empty() && w == 0 {
+      if hit.is_none() && !has_dunes && parcel.is_empty() && atom.is_empty() && bone.is_empty() && stone.is_empty() && dp.is_empty() {
         utxos.push((outpoint.clone(), *sats));
       }
     }
@@ -3310,6 +3310,31 @@ pub struct Unspent {
   /// without a WORK message moves it to the first non-OP_RETURN output.
   #[serde(skip_serializing_if = "Option::is_none")]
   pub work: Option<String>,
+  /// Deployed DogePoW tokens on this output (base units), omitted when empty.
+  #[serde(rename = "dogepowTokens", skip_serializing_if = "Vec::is_empty")]
+  pub dogepow_tokens: Vec<UnspentDogepowToken>,
+  /// DogePoW LP shares on this output (base units), omitted when empty.
+  #[serde(rename = "dogepowLp", skip_serializing_if = "Vec::is_empty")]
+  pub dogepow_lp: Vec<UnspentDogepowLp>,
+}
+
+/// Deployed DogePoW token balance on an unspent output.
+#[derive(Debug, Serialize, Clone)]
+pub struct UnspentDogepowToken {
+  pub id: u64,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub ticker: Option<String>,
+  pub amount: String,
+}
+
+/// DogePoW LP share balance on an unspent output.
+#[derive(Debug, Serialize, Clone)]
+pub struct UnspentDogepowLp {
+  #[serde(rename = "tokenId")]
+  pub token_id: u64,
+  #[serde(skip_serializing_if = "Option::is_none")]
+  pub ticker: Option<String>,
+  pub amount: String,
 }
 
 /// Bones on an unspent output.
@@ -3353,7 +3378,7 @@ pub fn list_unspent_for_address(config: &Config, address: &str) -> Result<Vec<Un
     let mut parcels = dalkanes::parcels_on(&db, &keys)?.into_iter();
     let mut atoms = datomicals::atoms_on(&db, &keys)?.into_iter();
     let mut bones_here = bones::bones_on(&db, &keys)?.into_iter();
-    let mut work_here = dogepow::live::work_on(&db, &keys)?.into_iter();
+    let mut dpw_here = dogepow::live::assets_on(&db, &keys)?.into_iter();
     let mut stones_here = bones::stones_on(&db, &keys)?.into_iter();
     // Which outputs hold dunes, then what each of those holds.
     let with_dunes = dunes::holding_outpoints(&db, &keys)?;
@@ -3410,12 +3435,15 @@ pub fn list_unspent_for_address(config: &Config, address: &str) -> Result<Vec<Un
       let dalk: Vec<UnspentDalkane> = parcels.next().unwrap_or_default().into_iter().map(|(id, amount)| UnspentDalkane { id, amount }).collect();
       let datom: Vec<UnspentDatomical> = atoms.next().unwrap_or_default().into_iter().map(|(id, units)| UnspentDatomical { id, units }).collect();
       let bone: Vec<UnspentBone> = bones_here.next().unwrap_or_default().into_iter().map(|(id, amount)| UnspentBone { id, amount }).collect();
-      let work = work_here.next().filter(|a| *a > 0).map(|a| a.to_string());
+      let dpw = dpw_here.next().unwrap_or_default();
+      let work = (dpw.work > 0).then(|| dpw.work.to_string());
+      let dogepow_tokens: Vec<UnspentDogepowToken> = dpw.tokens.into_iter().map(|t| UnspentDogepowToken { id: t.id, ticker: t.ticker, amount: t.amount.to_string() }).collect();
+      let dogepow_lp: Vec<UnspentDogepowLp> = dpw.lp.into_iter().map(|l| UnspentDogepowLp { token_id: l.id, ticker: l.ticker, amount: l.amount.to_string() }).collect();
       out.push(Unspent {
         txid: txid.to_string(),
         vout,
         satoshis: *sats,
-        spendable: entries.is_empty() && dunes_here.is_empty() && dalk.is_empty() && datom.is_empty() && bone.is_empty() && work.is_none(),
+        spendable: entries.is_empty() && dunes_here.is_empty() && dalk.is_empty() && datom.is_empty() && bone.is_empty() && work.is_none() && dogepow_tokens.is_empty() && dogepow_lp.is_empty(),
         inscriptions: entries.into_iter().map(|(offset, id)| UnspentInscription { id, offset }).collect(),
         dunes: dunes_here,
         drc20,
@@ -3423,6 +3451,8 @@ pub fn list_unspent_for_address(config: &Config, address: &str) -> Result<Vec<Un
         datomicals: datom,
         bones: bone,
         work,
+        dogepow_tokens,
+        dogepow_lp,
       });
     }
   }

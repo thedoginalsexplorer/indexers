@@ -456,8 +456,17 @@ pub(crate) fn index_block(t: &Trees, p: &Params, c: &mut Counters, hashes: &mut 
   }
   let mut this_anchor: [u8; 32] = hex::decode(&block.hash).context("block hash")?.try_into().map_err(|_| anyhow!("block hash"))?;
   this_anchor.reverse();
+  // A failed anchor read must fail the block (it is retried), never pass as "anchor outside the window",
+  // which would void a valid claim on this node only. A missing anchor (Ok(None)) still means "outside".
+  let lookup_failed: RefCell<Option<anyhow::Error>> = RefCell::new(None);
   let lookup = |a: u64| {
-    let v = t.meta.get(anchor_key(a)).ok()??;
+    let v = match t.meta.get(anchor_key(a)) {
+      Ok(v) => v?,
+      Err(e) => {
+        lookup_failed.borrow_mut().get_or_insert(e);
+        return None;
+      }
+    };
     Some((v.get(..32)?.try_into().ok()?, u32::from_le_bytes(v.get(32..36)?.try_into().ok()?)))
   };
   let mut ledger = StoreLedger {
@@ -490,6 +499,9 @@ pub(crate) fn index_block(t: &Trees, p: &Params, c: &mut Counters, hashes: &mut 
     events.push((None, ev, vec![tid]));
   }
   if let Some(e) = ledger.failed.into_inner() {
+    return Err(e);
+  }
+  if let Some(e) = lookup_failed.borrow_mut().take() {
     return Err(e);
   }
 
@@ -909,9 +921,84 @@ pub fn holders(config: &Config, limit: usize) -> Result<Vec<(String, String)>> {
 }
 
 /// WORK on each outpoint (0 for none): the wallet guard keeps these coins out of plain spends.
+#[allow(dead_code)]
 pub(crate) fn work_on(db: &store::Db, outpoints: &[&str]) -> Result<Vec<u64>> {
   let tree = db.open_tree("dogepow_bal")?;
   Ok(tree.multi_get(outpoints)?.into_iter().map(|v| v.and_then(|v| read_bal(&v)).map_or(0, |(a, _)| a)).collect())
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct OutpointToken {
+  pub id: u64,
+  pub ticker: Option<String>,
+  pub amount: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub(crate) struct OutpointAssets {
+  pub work: u64,
+  pub tokens: Vec<OutpointToken>,
+  pub lp: Vec<OutpointToken>,
+}
+
+impl OutpointAssets {
+  pub(crate) fn is_empty(&self) -> bool {
+    self.work == 0 && self.tokens.is_empty() && self.lp.is_empty()
+  }
+}
+
+/// All DogePoW assets (WORK, deployed tokens, and LP shares) sitting on each outpoint.
+/// Used by the wallet UTXO guard so plain DOGE spends never sweep deployed tokens or LP shares.
+pub(crate) fn assets_on(db: &store::Db, outpoints: &[&str]) -> Result<Vec<OutpointAssets>> {
+  let bal = db.open_tree("dogepow_bal")?;
+  let meta = db.open_tree("dogepow_meta")?;
+  let work_vals = bal.multi_get(outpoints)?;
+  let mut ticker_cache: HashMap<u64, Option<String>> = HashMap::new();
+  let mut resolve_ticker = |tid: u64| -> Result<Option<String>> {
+    if let Some(t) = ticker_cache.get(&tid) {
+      return Ok(t.clone());
+    }
+    let ticker = match meta.get(tok_meta_key(tid))? {
+      Some(v) => serde_json::from_slice::<TokenRecord>(&v).ok().map(|r| r.ticker),
+      None => None,
+    };
+    ticker_cache.insert(tid, ticker.clone());
+    Ok(ticker)
+  };
+  let mut out = Vec::with_capacity(outpoints.len());
+  for (op, wv) in outpoints.iter().zip(work_vals) {
+    let work = wv.and_then(|v| read_bal(&v)).map_or(0, |(a, _)| a);
+    let mut tokens = Vec::new();
+    let tp = tok_bal_prefix(op);
+    bal.for_each_prefix(&tp, |k, v| {
+      if k.len() == tp.len() + 8 {
+        let tid = u64::from_be_bytes(k[tp.len()..].try_into().unwrap());
+        if let Some((amt, _)) = read_bal(v) {
+          if amt > 0 {
+            let ticker = resolve_ticker(tid)?;
+            tokens.push(OutpointToken { id: tid, ticker, amount: amt });
+          }
+        }
+      }
+      Ok(true)
+    })?;
+    let mut lp = Vec::new();
+    let lpref = lp_bal_prefix(op);
+    bal.for_each_prefix(&lpref, |k, v| {
+      if k.len() == lpref.len() + 8 {
+        let tid = u64::from_be_bytes(k[lpref.len()..].try_into().unwrap());
+        if let Some((amt, _)) = read_bal(v) {
+          if amt > 0 {
+            let ticker = resolve_ticker(tid)?;
+            lp.push(OutpointToken { id: tid, ticker, amount: amt });
+          }
+        }
+      }
+      Ok(true)
+    })?;
+    out.push(OutpointAssets { work, tokens, lp });
+  }
+  Ok(out)
 }
 
 // ---------------------------------------------------------------------------

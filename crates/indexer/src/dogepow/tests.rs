@@ -329,9 +329,10 @@ fn multitoken_vector_parity() {
   use std::collections::{BTreeMap, HashMap};
 
   let path = r"C:\Users\dogeserver\projects\dogepow\vectors\multitoken.json";
-  if !std::path::Path::new(path).exists() {
-    return;
-  }
+  assert!(
+    std::path::Path::new(path).exists(),
+    "missing vector file {path} — run reference/multitoken.py to generate it"
+  );
   let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
   let launch = v["launch"].as_u64().unwrap();
   let p = Params::regtest(launch);
@@ -449,9 +450,10 @@ fn multitoken_live_store_and_undo() {
   use std::collections::{BTreeMap, HashMap};
 
   let path = r"C:\Users\dogeserver\projects\dogepow\vectors\multitoken.json";
-  if !std::path::Path::new(path).exists() {
-    return;
-  }
+  assert!(
+    std::path::Path::new(path).exists(),
+    "missing vector file {path} — run reference/multitoken.py to generate it"
+  );
   let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
   let launch = v["launch"].as_u64().unwrap();
   let p = Params::regtest(launch);
@@ -609,4 +611,77 @@ fn invalid_token_ops_do_not_pollute_touched_tokens() {
     let (_, touched) = rules.apply_tx_any(&mut c, &mut ledger, &tx, 201, &mut bs, &anchor).unwrap();
     assert!(touched.is_empty(), "invalid tid {tid} must not appear in touched_tokens: {touched:?}");
   }
+}
+
+
+#[test]
+fn assets_on_detects_work_tokens_and_lp() {
+  use super::live::{self, Trees};
+  use super::multi::TokenRecord;
+
+  let db = crate::store::Db::temporary().unwrap();
+  let t = Trees::open(&db).unwrap();
+
+  // Seed token #1 metadata ("CAT")
+  let tok = TokenRecord {
+    id: 1,
+    ticker: "CAT".to_string(),
+    divisibility: 8,
+    per_claim: 100,
+    max_claims: 10,
+    start_difficulty: 0,
+    halving_claims: 0,
+    claim_work: 0,
+    deploy_height: 100,
+    deploy_txid: String::new(),
+    deploy_cost: 0,
+    claims: 0,
+    minted: 0,
+    burned: 0,
+    target_bits: vec![0x1f00ffff],
+    epoch_claims: 0,
+    pool_work: 0,
+    pool_token: 0,
+    lp_total: 0,
+    locked_lp: 0,
+    pool_open: false,
+  };
+  let mut mk = Vec::from(b"tok:".as_slice());
+  mk.extend_from_slice(&1u64.to_be_bytes());
+  t.meta.insert(mk, serde_json::to_vec(&tok).unwrap()).unwrap();
+
+  let val = |amt: u64| -> Vec<u8> { [amt.to_be_bytes().as_slice(), b"Daddr"].concat() };
+  // op1: WORK only
+  t.bal.insert(b"tx1:0", val(500)).unwrap();
+  // op2: deployed token #1 only (no WORK)
+  let mut k2 = Vec::from(b"t|tx2:1|".as_slice());
+  k2.extend_from_slice(&1u64.to_be_bytes());
+  t.bal.insert(k2, val(777)).unwrap();
+  // op3: LP share #1 only (no WORK)
+  let mut k3 = Vec::from(b"l|tx3:2|".as_slice());
+  k3.extend_from_slice(&1u64.to_be_bytes());
+  t.bal.insert(k3, val(333)).unwrap();
+  // op4: plain DOGE outpoint (no assets)
+
+  let got = live::assets_on(&db, &["tx1:0", "tx2:1", "tx3:2", "tx4:0"]).unwrap();
+  assert_eq!(got.len(), 4);
+  assert!(!got[0].is_empty());
+  assert_eq!(got[0].work, 500);
+  assert!(got[0].tokens.is_empty() && got[0].lp.is_empty());
+
+  assert!(!got[1].is_empty());
+  assert_eq!(got[1].work, 0);
+  assert_eq!(got[1].tokens.len(), 1);
+  assert_eq!(got[1].tokens[0].id, 1);
+  assert_eq!(got[1].tokens[0].ticker.as_deref(), Some("CAT"));
+  assert_eq!(got[1].tokens[0].amount, 777);
+
+  assert!(!got[2].is_empty());
+  assert_eq!(got[2].work, 0);
+  assert_eq!(got[2].lp.len(), 1);
+  assert_eq!(got[2].lp[0].id, 1);
+  assert_eq!(got[2].lp[0].ticker.as_deref(), Some("CAT"));
+  assert_eq!(got[2].lp[0].amount, 333);
+
+  assert!(got[3].is_empty());
 }
