@@ -456,8 +456,17 @@ pub(crate) fn index_block(t: &Trees, p: &Params, c: &mut Counters, hashes: &mut 
   }
   let mut this_anchor: [u8; 32] = hex::decode(&block.hash).context("block hash")?.try_into().map_err(|_| anyhow!("block hash"))?;
   this_anchor.reverse();
+  // A failed anchor read must fail the block (it is retried), never pass as "anchor outside the window",
+  // which would void a valid claim on this node only. A missing anchor (Ok(None)) still means "outside".
+  let lookup_failed: RefCell<Option<anyhow::Error>> = RefCell::new(None);
   let lookup = |a: u64| {
-    let v = t.meta.get(anchor_key(a)).ok()??;
+    let v = match t.meta.get(anchor_key(a)) {
+      Ok(v) => v?,
+      Err(e) => {
+        lookup_failed.borrow_mut().get_or_insert(e);
+        return None;
+      }
+    };
     Some((v.get(..32)?.try_into().ok()?, u32::from_le_bytes(v.get(32..36)?.try_into().ok()?)))
   };
   let mut ledger = StoreLedger {
@@ -490,6 +499,9 @@ pub(crate) fn index_block(t: &Trees, p: &Params, c: &mut Counters, hashes: &mut 
     events.push((None, ev, vec![tid]));
   }
   if let Some(e) = ledger.failed.into_inner() {
+    return Err(e);
+  }
+  if let Some(e) = lookup_failed.borrow_mut().take() {
     return Err(e);
   }
 
