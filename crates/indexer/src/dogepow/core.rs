@@ -205,6 +205,9 @@ pub struct Params {
   pub halving: u64,
   /// SPEC §2 ANCHOR_WINDOW: a claim must confirm within this many blocks of its anchor.
   pub anchor_window: u64,
+  /// SPEC §11.4 POOL_EARLY_HEIGHT: from this block every token claim mints a tenth of its reward
+  /// into the token's pool, which opens with the first of them (before it: only at mint-out).
+  pub pool_early_height: u64,
 }
 
 impl Params {
@@ -220,6 +223,7 @@ impl Params {
       max_target: diff1(),
       reward: 2_500 * 100_000_000,
       halving: 200_000,
+      pool_early_height: 6_505_500,
       anchor_window: 10_080,
     }
   }
@@ -235,6 +239,7 @@ impl Params {
       max_target: U320::default(), // set just below: (1 << 252) - 1, as in the reference
       reward: 100 * 100_000_000,
       halving: 50,
+      pool_early_height: u64::MAX,
       anchor_window: 30,
     }
     .with_max_target_minus_one()

@@ -5,6 +5,7 @@ fn mainnet_supply_is_one_billion_work() {
   let p = Params::mainnet(1000);
   let rules = Rules { p: &p };
   assert_eq!((p.reward, p.halving), (2_500 * 100_000_000, 200_000));
+  assert_eq!(p.pool_early_height, 6_505_500, "token pools open early from block 6,505,500");
   // the reward of the first claim of each era, and that it halves exactly at the boundary
   assert_eq!(rules.reward(0), 2_500 * 100_000_000);
   assert_eq!(rules.reward(199_999), 2_500 * 100_000_000);
@@ -350,18 +351,26 @@ fn tip_check_spots_a_replaced_tip() {
 
 #[test]
 fn multitoken_vector_parity() {
+  for f in ["multitoken.json", "multitoken-early.json", "multitoken-early-mid.json"] {
+    multitoken_vector_parity_at(&format!(r"C:\Users\dogeserver\projects\dogepow\vectors\{f}"));
+  }
+}
+
+fn multitoken_vector_parity_at(path: &str) {
   use super::multi::*;
   use serde_json::Value;
   use std::collections::{BTreeMap, HashMap};
 
-  let path = r"C:\Users\dogeserver\projects\dogepow\vectors\multitoken.json";
   assert!(
     std::path::Path::new(path).exists(),
     "missing vector file {path} — run reference/multitoken.py to generate it"
   );
   let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
   let launch = v["launch"].as_u64().unwrap();
-  let p = Params::regtest(launch);
+  let mut p = Params::regtest(launch);
+  if let Some(e) = v["pool_early_height"].as_u64() {
+    p.pool_early_height = e;
+  }
   let rules = Rules { p: &p };
   let anchors: HashMap<u64, ([u8; 32], u32)> = v["anchors"]
     .as_object()
@@ -470,19 +479,27 @@ fn multi_section_malformed_messages() {
 
 #[test]
 fn multitoken_live_store_and_undo() {
+  for f in ["multitoken.json", "multitoken-early.json", "multitoken-early-mid.json"] {
+    multitoken_live_store_and_undo_at(&format!(r"C:\Users\dogeserver\projects\dogepow\vectors\{f}"));
+  }
+}
+
+fn multitoken_live_store_and_undo_at(path: &str) {
   use super::live::{self, Trees};
   use super::multi::TokenRecord;
   use serde_json::{Value, json};
   use std::collections::{BTreeMap, HashMap};
 
-  let path = r"C:\Users\dogeserver\projects\dogepow\vectors\multitoken.json";
   assert!(
     std::path::Path::new(path).exists(),
     "missing vector file {path} — run reference/multitoken.py to generate it"
   );
   let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
   let launch = v["launch"].as_u64().unwrap();
-  let p = Params::regtest(launch);
+  let mut p = Params::regtest(launch);
+  if let Some(e) = v["pool_early_height"].as_u64() {
+    p.pool_early_height = e;
+  }
   let db = crate::store::Db::temporary().unwrap();
   let t = Trees::open(&db).unwrap();
   let mut c = Counters::new(&p);
@@ -671,6 +688,7 @@ fn assets_on_detects_work_tokens_and_lp() {
     lp_total: 0,
     locked_lp: 0,
     pool_open: false,
+    pool_minted: 0,
   };
   let mut mk = Vec::from(b"tok:".as_slice());
   mk.extend_from_slice(&1u64.to_be_bytes());

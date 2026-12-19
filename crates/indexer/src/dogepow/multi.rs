@@ -306,6 +306,9 @@ pub struct TokenRecord {
   pub lp_total: u64,
   pub locked_lp: u64,
   pub pool_open: bool,
+  /// Tokens minted into the pool by claims (SPEC §11.4); 0 for records written before the field.
+  #[serde(default)]
+  pub pool_minted: u64,
 }
 
 impl TokenRecord {
@@ -344,6 +347,7 @@ impl TokenRecord {
         "token": self.pool_token,
         "lp": self.lp_total,
         "locked_lp": self.locked_lp,
+        "minted": self.pool_minted,
       }
     })
   }
@@ -1058,6 +1062,7 @@ impl<'p> Rules<'p> {
       lp_total: 0,
       locked_lp: 0,
       pool_open: false,
+      pool_minted: 0,
     };
     ledger.put_token(tok);
     *unalloc.entry(0).or_default() -= cost;
@@ -1116,7 +1121,35 @@ impl<'p> Rules<'p> {
       *unalloc.entry(0).or_default() -= cw;
       tok.pool_work += cw;
     }
-    if tok.claims >= tok.max_claims && !tok.pool_open && tok.pool_work > 0 {
+    let mut pool_mint = 0u64;
+    if height >= self.p.pool_early_height {
+      // SPEC §11.4 from POOL_EARLY_HEIGHT: a tenth of the reward goes into the pool, which opens with
+      // the first such claim; the last claim tops the pool up to max(1, minted / 10) in all.
+      let mut m = amount / 10;
+      if tok.claims >= tok.max_claims {
+        m = m.max((tok.minted / 10).max(1).saturating_sub(tok.pool_minted));
+      }
+      if m > 0 && tok.pool_work > 0 {
+        tok.pool_token += m;
+        tok.pool_minted += m;
+        pool_mint = m;
+        if !tok.pool_open {
+          let locked = isqrt_u128(tok.pool_work as u128 * tok.pool_token as u128);
+          if locked > 0 {
+            tok.locked_lp = locked;
+            tok.lp_total += locked;
+            tok.pool_open = true;
+            opened.push(json!({
+              "token": tid,
+              "floor": m,
+              "pool_work": tok.pool_work,
+              "pool_token": tok.pool_token,
+              "locked_lp": tok.locked_lp,
+            }));
+          }
+        }
+      }
+    } else if tok.claims >= tok.max_claims && !tok.pool_open && tok.pool_work > 0 {
       let floor = (tok.minted / 10).max(1);
       tok.pool_token += floor;
       let locked = isqrt_u128(tok.pool_work as u128 * tok.pool_token as u128);
@@ -1146,6 +1179,9 @@ impl<'p> Rules<'p> {
     r.insert("work_hash".into(), json!(hex::encode(disp)));
     if cw > 0 {
       r.insert("claim_work".into(), json!(cw));
+    }
+    if pool_mint > 0 {
+      r.insert("pool_mint".into(), json!(pool_mint));
     }
     Value::Object(r)
   }

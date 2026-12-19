@@ -1082,6 +1082,7 @@ fn token_api_json(tok: &TokenRecord, holders: u64) -> Value {
       "tokenReserve": tok.pool_token.to_string(),
       "lpTotal": tok.lp_total.to_string(),
       "lockedLp": tok.locked_lp.to_string(),
+      "mintedToPool": tok.pool_minted.to_string(),
       "feeBps": 100,
       "priceWork": price_work,
     }
